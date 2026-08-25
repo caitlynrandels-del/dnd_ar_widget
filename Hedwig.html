@@ -3,20 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Oroboro D&D 5E AR HUD - Live Play</title>
+  <title>DMG-5E AR Minimal Engine (With Feedback)</title>
   <style>
     :root {
-      --bg-color: #070a0f;
-      --hud-glass: rgba(14, 21, 33, 0.92);
-      --hud-border: rgba(0, 240, 255, 0.35);
-      --accent-cyan: #00f0ff;
-      --accent-green: #00ff9d;
-      --accent-gold: #ffb703;
-      --accent-red: #ff4757;
-      --accent-purple: #bd00ff;
+      --bg-color: #020407;
+      --hud-glass: rgba(6, 10, 16, 0.96);
+      --hud-border: rgba(180, 130, 60, 0.3);
+      --accent-gold: #e2b742;
       --text-main: #e2e8f0;
-      --text-muted: #94a3b8;
-      --font-hud: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       --font-mono: 'Fira Code', 'Consolas', monospace;
     }
 
@@ -29,409 +23,165 @@
     body {
       background-color: var(--bg-color);
       color: var(--text-main);
-      font-family: var(--font-hud);
+      font-family: var(--font-mono);
       display: flex;
       justify-content: center;
       align-items: center;
-      min-height: 100vh;
-      padding: 10px;
+      height: 100vh;
       overflow: hidden;
     }
 
-    /* AR Glass Frame Container */
-    .ar-widget {
-      width: 100%;
-      max-width: 960px;
-      height: 95vh;
+    .ar-pod {
+      width: 90%;
+      max-width: 840px;
       background: var(--hud-glass);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--hud-border);
-      border-radius: 14px;
-      box-shadow: 0 0 35px rgba(0, 240, 255, 0.18), inset 0 0 15px rgba(0, 240, 255, 0.05);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    /* Top HUD Status Bar */
-    .hud-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 18px;
-      background: rgba(0, 0, 0, 0.5);
-      border-bottom: 1px solid var(--hud-border);
-    }
-
-    .hud-title {
-      font-size: 0.85rem;
-      font-weight: 700;
-      letter-spacing: 2px;
-      color: var(--accent-cyan);
-      text-transform: uppercase;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      background: var(--accent-green);
-      border-radius: 50%;
-      box-shadow: 0 0 8px var(--accent-green);
-      animation: pulse 2s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.3; }
-    }
-
-    .hud-body {
-      display: flex;
-      flex: 1;
-      overflow: hidden;
-    }
-
-    /* Main Log / Dialogue Screen */
-    .narrative-container {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      border-right: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .log-window {
-      flex: 1;
-      padding: 18px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      scroll-behavior: smooth;
-    }
-
-    .msg {
-      line-height: 1.6;
-      font-size: 0.92rem;
-      padding: 12px 16px;
-      border-radius: 8px;
-      max-width: 92%;
-      animation: fadeIn 0.25s ease-in-out;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .msg.dm {
-      background: rgba(189, 0, 255, 0.08);
-      border-left: 3px solid var(--accent-purple);
-      align-self: flex-start;
-      color: #f3e6ff;
-    }
-
-    .msg.player {
-      background: rgba(0, 255, 157, 0.09);
-      border-right: 3px solid var(--accent-green);
-      align-self: flex-end;
-      color: #e6ffe6;
-      text-align: right;
-    }
-
-    .msg.system {
-      background: rgba(255, 183, 3, 0.08);
-      border: 1px dashed var(--accent-gold);
-      align-self: center;
-      font-family: var(--font-mono);
-      font-size: 0.82rem;
-      color: var(--accent-gold);
-      width: 95%;
-      text-align: center;
-    }
-
-    /* Input Bar */
-    .input-bar {
-      display: flex;
-      padding: 12px;
-      background: rgba(0, 0, 0, 0.4);
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      gap: 8px;
-    }
-
-    .input-bar input {
-      flex: 1;
-      background: rgba(10, 15, 25, 0.85);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
       border: 1px solid var(--hud-border);
       border-radius: 6px;
-      padding: 10px 14px;
+      padding: 28px;
+      box-shadow: 0 0 50px rgba(226, 183, 66, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .feedback-display {
+      font-size: 0.8rem;
+      color: var(--accent-gold);
+      opacity: 0.8;
+      border-left: 2px solid var(--accent-gold);
+      padding-left: 8px;
+      min-height: 20px;
+    }
+
+    .setting-display {
+      font-size: 1.05rem;
+      line-height: 1.7;
       color: #fff;
-      font-size: 0.9rem;
+      text-align: center;
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 0.4px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 12px;
+      border-top: 1px solid rgba(226, 183, 66, 0.15);
+      padding-top: 18px;
+    }
+
+    .input-row input {
+      flex: 1;
+      background: rgba(0, 0, 0, 0.6);
+      border: 1px solid var(--hud-border);
+      border-radius: 4px;
+      padding: 12px 16px;
+      color: var(--accent-gold);
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
       outline: none;
     }
 
-    .input-bar input:focus {
-      border-color: var(--accent-cyan);
-      box-shadow: 0 0 8px rgba(0, 240, 255, 0.3);
+    .input-row input:focus {
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 10px rgba(226, 183, 66, 0.3);
     }
 
-    .input-bar button {
-      background: var(--accent-cyan);
+    .input-row button {
+      background: var(--accent-gold);
       color: #000;
       border: none;
-      padding: 0 18px;
-      border-radius: 6px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .input-bar button:hover {
-      background: #4df3ff;
-      box-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
-    }
-
-    /* Right Sidebar HUD */
-    .sidebar-hud {
-      width: 280px;
-      background: rgba(0, 0, 0, 0.3);
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      overflow-y: auto;
-    }
-
-    .hud-card {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 8px;
-      padding: 12px;
-    }
-
-    .card-title {
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 1px;
-      color: var(--accent-cyan);
-      text-transform: uppercase;
-      margin-bottom: 10px;
-    }
-
-    .vitals-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .vital-box {
-      background: rgba(0, 0, 0, 0.4);
-      padding: 6px 8px;
+      padding: 0 24px;
       border-radius: 4px;
-      text-align: center;
-      border: 1px solid rgba(255, 255, 255, 0.05);
-    }
-
-    .vital-box .label {
-      font-size: 0.62rem;
-      color: var(--text-muted);
-      text-transform: uppercase;
-    }
-
-    .vital-box .val {
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: #fff;
-    }
-
-    .stat-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-
-    .stat-box {
-      background: rgba(0, 0, 0, 0.3);
-      padding: 6px 4px;
-      text-align: center;
-      border-radius: 4px;
-      font-size: 0.8rem;
-      font-weight: 700;
-    }
-
-    .stat-box span {
-      display: block;
-      color: var(--text-muted);
-      font-size: 0.62rem;
-      font-weight: 400;
-    }
-
-    /* Interactive Dice Tray */
-    .dice-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-
-    .dice-btn {
-      background: rgba(0, 240, 255, 0.08);
-      border: 1px solid var(--hud-border);
-      color: var(--accent-cyan);
-      padding: 8px 4px;
-      border-radius: 6px;
       font-family: var(--font-mono);
       font-weight: 700;
-      font-size: 0.8rem;
       cursor: pointer;
       transition: all 0.2s;
     }
 
-    .dice-btn:hover {
-      background: var(--accent-cyan);
-      color: #000;
-      box-shadow: 0 0 8px var(--accent-cyan);
-    }
-
-    @media (max-width: 680px) {
-      .hud-body { flex-direction: column; }
-      .sidebar-hud { width: 100%; border-top: 1px solid var(--hud-border); }
+    .input-row button:hover {
+      background: #fff;
+      box-shadow: 0 0 12px var(--accent-gold);
     }
   </style>
 </head>
 <body>
 
-  <div class="ar-widget">
-    <!-- Top Bar -->
-    <div class="hud-header">
-      <div class="hud-title">
-        <div class="status-dot"></div>
-        OROBORO // SPATIAL DM LINK (5E)
-      </div>
-      <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">
-        SESSION 01 // LIVE-PLAY ENGINE
-      </div>
+  <div class="ar-pod">
+    <!-- Sub-line showing what the engine interpreted from your input -->
+    <div class="feedback-display" id="feedbackDisplay">
+      &gt; System Ready. Awaiting player action...
     </div>
 
-    <!-- Body Area -->
-    <div class="hud-body">
-      <!-- Story Log -->
-      <div class="narrative-container">
-        <div class="log-window" id="logWindow">
-          <div class="msg system">--- SPATIAL DM RUNTIME ACTIVE // ATMOSPHERIC AUDIO-VISUAL HOOK ENGAGED ---</div>
-          <div class="msg dm">
-            <strong>Dungeon Master:</strong> The rain doesn’t just fall here, Caitlyn; it *drifts*. It carries the metallic tang of old copper and ozone, tasting faintly on the back of your tongue like you’ve been chewing on battery terminals.<br><br>
-            The snapped iron chains aren’t rusted from decades of weather. They’re *fractured*—splintered outward like someone tried to contain a pressure cooker with thread, and something *pushed back* from the inside. The purple mist curling up from the well isn't static; it breathes. Every four seconds, it draws back down into the throat of the earth, and the cobblestones beneath your boots shudder in time with a slow, heavy heartbeat.<br><br>
-            Somewhere down in the dark, past the reach of your torchlight, a low scraping sound echoes—like iron claws dragging over wet slate. <em>What does your character do?</em>
-          </div>
-        </div>
+    <!-- Single line setting prompt -->
+    <div class="setting-display" id="settingDisplay">
+      (The heavy oak door of the crypt groans inward, releasing a wave of dry, scented air and the faint shimmer of blue trap-glyphs across the flagstones.)
+    </div>
 
-        <div class="input-bar">
-          <input type="text" id="playerInput" placeholder="State your decision, action, or roll..." onkeydown="if(event.key==='Enter') sendAction()">
-          <button onclick="sendAction()">ACT</button>
-        </div>
-      </div>
-
-      <!-- Character & Dice Tray HUD -->
-      <div class="sidebar-hud">
-        <!-- Vitals Card -->
-        <div class="hud-card">
-          <div class="card-title">CAITLYN // LEVEL 1 FIGHTER</div>
-          <div class="vitals-grid">
-            <div class="vital-box">
-              <div class="label">HP</div>
-              <div class="val" style="color: var(--accent-green);">12/12</div>
-            </div>
-            <div class="vital-box">
-              <div class="label">AC</div>
-              <div class="val" style="color: var(--accent-cyan);">15</div>
-            </div>
-          </div>
-          <div class="stat-grid">
-            <div class="stat-box"><span>STR</span>+2</div>
-            <div class="stat-box"><span>DEX</span>+3</div>
-            <div class="stat-box"><span>CON</span>+1</div>
-            <div class="stat-box"><span>INT</span>+0</div>
-            <div class="stat-box"><span>WIS</span>+1</div>
-            <div class="stat-box"><span>CHA</span>-1</div>
-          </div>
-        </div>
-
-        <!-- AR Dice Tray -->
-        <div class="hud-card">
-          <div class="card-title">AR DICE TRAY</div>
-          <div class="dice-grid">
-            <button class="dice-btn" onclick="rollDice(20)">d20</button>
-            <button class="dice-btn" onclick="rollDice(12)">d12</button>
-            <button class="dice-btn" onclick="rollDice(10)">d10</button>
-            <button class="dice-btn" onclick="rollDice(8)">d8</button>
-            <button class="dice-btn" onclick="rollDice(6)">d6</button>
-            <button class="dice-btn" onclick="rollDice(4)">d4</button>
-          </div>
-        </div>
-      </div>
+    <!-- Player Action Input -->
+    <div class="input-row">
+      <input type="text" id="playerAction" placeholder="I do: ..." onkeydown="if(event.key==='Enter') submitAction()">
+      <button onclick="submitAction()">SUBMIT</button>
     </div>
   </div>
 
   <script>
-    const logWindow = document.getElementById('logWindow');
-
-    function appendMessage(sender, htmlText, type) {
-      const msgDiv = document.createElement('div');
-      msgDiv.className = `msg ${type}`;
-      if (type === 'system') {
-        msgDiv.innerText = htmlText;
-      } else {
-        msgDiv.innerHTML = `<strong>${sender}:</strong> ${htmlText}`;
+    const dmEngine = [
+      {
+        keywords: ["inventory", "check", "bag", "items", "gear", "pack"],
+        feedback: "Interpreted: Action resolved as an inventory/equipment check.",
+        response: "(You pat down your leather pouches: your 50ft hempen rope, torch stubs, flint and steel, and rations are intact, alongside your gleaming longsword and shield.)"
+      },
+      {
+        keywords: ["search", "investigate", "trap", "glyph", "check"],
+        feedback: "Interpreted: Ability check (Intelligence/Wisdom Investigation) targeting environmental hazards.",
+        response: "(Your careful inspection reveals the magical tripwire, allowing you to bypass the volatile ward just as it pulses out of existence.)"
+      },
+      {
+        keywords: ["push", "force", "break", "charge", "run", "walk", "enter"],
+        feedback: "Interpreted: Physical movement/action triggering proximity interaction.",
+        response: "(Your sudden movement triggers a flash of azure light; a concussive rune detonates across the floor, rattling your armor and filling the corridor with acrid smoke.)"
+      },
+      {
+        keywords: ["default", "look", "listen", "wait"],
+        feedback: "Interpreted: Holding position and observing environmental shifts.",
+        response: "(Dust motes drift lazily through the tomb's threshold as the ambient hum of dormant necromancy shifts to a sharp, high-pitched whine.)"
       }
-      logWindow.appendChild(msgDiv);
-      logWindow.scrollTop = logWindow.scrollHeight;
-    }
+    ];
 
-    function sendAction() {
-      const input = document.getElementById('playerInput');
-      const text = input.value.trim();
+    function submitAction() {
+      const input = document.getElementById('playerAction');
+      const text = input.value.trim().toLowerCase();
+      const display = document.getElementById('settingDisplay');
+      const feedback = document.getElementById('feedbackDisplay');
+      
       if (!text) return;
 
-      appendMessage('Caitlyn', escapeHtml(text), 'player');
-      input.value = '';
-
-      // Simulated DM response loop tailored to live-play narrative style
-      setTimeout(() => {
-        let dmReply = "";
-        const lower = text.toLowerCase();
-        
-        if (lower.includes('roll') || lower.includes('d20') || lower.includes('investigat') || lower.includes('peer') || lower.includes('sword') || lower.includes('torch')) {
-          dmReply = `The torch oil splatters slightly as you shift your stance, the flame hissing against the damp mist. The scraping sound below pauses for a fraction of a second—as if whatever is down there just realized it's no longer alone in the dark. A single drop of heavy, viscous purple fluid drips from the lip of the well stone, sizzling faintly where it hits your boot. <em>The air grows colder. What's your next move?</em>`;
-        } else {
-          dmReply = `You hold your ground against the howling wind and biting rain. The pulse beneath the cobblestones quickens from every four seconds to three. The darkness inside the well seems to lean outward, waiting. <em>Are you holding position, or making a move?</em>`;
+      let matched = dmEngine[3]; // default
+      for (let i = 0; i < dmEngine.length; i++) {
+        const item = dmEngine[i];
+        if (item.keywords.some(kw => text.includes(kw))) {
+          matched = item;
+          break;
         }
-        appendMessage('Dungeon Master', dmReply, 'dm');
-      }, 700);
-    }
+      }
 
-    function rollDice(sides) {
-      const roll = Math.floor(Math.random() * sides) + 1;
-      const resultText = `🎲 Rolled d${sides}: [ ${roll} ]`;
-      appendMessage('SYSTEM', resultText, 'system');
+      // Update feedback and setting lines with clean fade effect
+      feedback.style.opacity = 0;
+      display.style.opacity = 0;
       
-      // Feed automatic context back into chat log simulation
       setTimeout(() => {
-        let flavor = `The virtual dice clatter across your AR spatial surface. You rolled a <strong>${roll}</strong> on the d${sides}.`;
-        if(sides === 20) {
-          if(roll >= 15) flavor += ` A clean, high result! Your keen senses pierce right through the swirling purple vapor.`;
-          else if(roll <= 6) flavor += ` A tense, low tumble! The wind gusts hard at that exact second, blinding you with smoke and spray.`;
-          else flavor += ` A mid-range roll; you see enough to know you're treading on dangerous ground.`;
-        }
-        appendMessage('Dungeon Master', flavor + ` <em>How do you react to this outcome?</em>`, 'dm');
-      }, 500);
-    }
+        feedback.innerText = "> " + matched.feedback;
+        display.innerText = matched.response;
+        feedback.style.opacity = 1;
+        display.style.opacity = 1;
+      }, 200);
 
-    function escapeHtml(str) {
-      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      input.value = '';
     }
   </script>
 </body>
