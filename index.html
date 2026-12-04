@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DMG-5E AR Minimal Engine (Master)</title>
+  <style>
+    :root {
+      --bg-color: #020407;
+      --hud-glass: rgba(6, 10, 16, 0.96);
+      --hud-border: rgba(180, 130, 60, 0.3);
+      --accent-gold: #e2b742;
+      --text-main: #e2e8f0;
+      --font-mono: 'Fira Code', 'Consolas', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .ar-pod {
+      width: 90%;
+      max-width: 840px;
+      background: var(--hud-glass);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--hud-border);
+      border-radius: 6px;
+      padding: 28px;
+      box-shadow: 0 0 50px rgba(226, 183, 66, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .feedback-display {
+      font-size: 0.8rem;
+      color: var(--accent-gold);
+      opacity: 0.8;
+      border-left: 2px solid var(--accent-gold);
+      padding-left: 8px;
+      min-height: 20px;
+    }
+
+    .setting-display {
+      font-size: 1.05rem;
+      line-height: 1.7;
+      color: #fff;
+      text-align: center;
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 0.4px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 12px;
+      border-top: 1px solid rgba(226, 183, 66, 0.15);
+      padding-top: 18px;
+    }
+
+    .input-row input {
+      flex: 1;
+      background: rgba(0, 0, 0, 0.6);
+      border: 1px solid var(--hud-border);
+      border-radius: 4px;
+      padding: 12px 16px;
+      color: var(--accent-gold);
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .input-row input:focus {
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 10px rgba(226, 183, 66, 0.3);
+    }
+
+    .input-row button {
+      background: var(--accent-gold);
+      color: #000;
+      border: none;
+      padding: 0 24px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .input-row button:hover {
+      background: #fff;
+      box-shadow: 0 0 12px var(--accent-gold);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ar-pod">
+    <!-- Sub-line showing what the engine interpreted from your input -->
+    <div class="feedback-display" id="feedbackDisplay">
+      &gt; System Ready. Awaiting player action...
+    </div>
+
+    <!-- Single line setting prompt -->
+    <div class="setting-display" id="settingDisplay">
+      (The heavy oak door of the crypt groans inward, releasing a wave of dry, scented air and the faint shimmer of blue trap-glyphs across the flagstones.)
+    </div>
+
+    <!-- Player Action Input -->
+    <div class="input-row">
+      <input type="text" id="playerAction" placeholder="I do: ..." onkeydown="if(event.key==='Enter') submitAction()">
+      <button onclick="submitAction()">SUBMIT</button>
+    </div>
+  </div>
+
+  <script>
+    const dmEngine = [
+      {
+        keywords: ["inventory", "check", "bag", "items", "gear", "pack"],
+        feedback: "Interpreted: Action resolved as an inventory/equipment check.",
+        response: "(You pat down your leather pouches: your 50ft hempen rope, torch stubs, flint and steel, and rations are intact, alongside your gleaming longsword and shield.)"
+      },
+      {
+        keywords: ["search", "investigate", "trap", "glyph", "check"],
+        feedback: "Interpreted: Ability check (Intelligence/Wisdom Investigation) targeting environmental hazards.",
+        response: "(Your careful inspection reveals the magical tripwire, allowing you to bypass the volatile ward just as it pulses out of existence.)"
+      },
+      {
+        keywords: ["push", "force", "break", "charge", "run", "walk", "enter"],
+        feedback: "Interpreted: Physical movement/action triggering proximity interaction.",
+        response: "(Your sudden movement triggers a flash of azure light; a concussive rune detonates across the floor, rattling your armor and filling the corridor with acrid smoke.)"
+      },
+      {
+        keywords: ["default", "look", "listen", "wait"],
+        feedback: "Interpreted: Holding position and observing environmental shifts.",
+        response: "(Dust motes drift lazily through the tomb's threshold as the ambient hum of dormant necromancy shifts to a sharp, high-pitched whine.)"
+      }
+    ];
+
+    function submitAction() {
+      const input = document.getElementById('playerAction');
+      const text = input.value.trim().toLowerCase();
+      const display = document.getElementById('settingDisplay');
+      const feedback = document.getElementById('feedbackDisplay');
+      
+      if (!text) return;
+
+      let matched = dmEngine[3]; // default
+      for (let i = 0; i < dmEngine.length; i++) {
+        const item = dmEngine[i];
+        if (item.keywords.some(kw => text.includes(kw))) {
+          matched = item;
+          break;
+        }
+      }
+
+      feedback.style.opacity = 0;
+      display.style.opacity = 0;
+      
+      setTimeout(() => {
+        feedback.innerText = "> " + matched.feedback;
+        display.innerText = matched.response;
+        feedback.style.opacity = 1;
+        display.style.opacity = 1;
+      }, 200);
+
+      input.value = '';
+    }
+  </script>
+</body>
+</html>
